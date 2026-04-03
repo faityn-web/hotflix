@@ -1,83 +1,92 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Plus, Edit, Trash2, Search } from 'lucide-react'
-import { MovieModal } from '@/components/Admin/MovieModal'
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Plus, Edit, Trash2, Search } from "lucide-react";
+import { MovieModal } from "@/components/Admin/MovieModal";
 
 type Movie = {
-  id: string
-  title: string
-  description: string
-  image_url: string
-  video_url: string
-  category: string
-  created_at: string
-}
+  id: string;
+  title: string;
+  description: string;
+  image_url: string;
+  video_url: string;
+  bunny_video_id: string | null;
+  category: string;
+  created_at: string;
+};
 
 export default function AdminMoviesPage() {
-  const [movies, setMovies] = useState<Movie[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [editingMovie, setEditingMovie] = useState<Movie | null>(null)
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
 
   useEffect(() => {
-    fetchMovies()
-  }, [])
+    fetchMovies();
+  }, []);
 
   const fetchMovies = async () => {
     try {
       const { data: movies } = await supabase
-        .from('movies')
-        .select('*')
-        .order('created_at', { ascending: false })
+        .from("movies")
+        .select("*")
+        .order("created_at", { ascending: false });
 
       if (movies) {
-        setMovies(movies)
+        setMovies(movies);
       }
     } catch (error) {
-      console.error('Error fetching movies:', error)
+      console.error("Error fetching movies:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleDelete = async (id: string) => {
-    if (confirm('Та энэ киног устгахдаа итгэлтэй байна уу?')) {
+    if (confirm("Та энэ киног устгахдаа итгэлтэй байна уу?")) {
       try {
-        await supabase.from('movies').delete().eq('id', id)
-        fetchMovies()
+        await supabase.from("movies").delete().eq("id", id);
+        fetchMovies();
       } catch (error) {
-        console.error('Error deleting movie:', error)
+        console.error("Error deleting movie:", error);
       }
     }
-  }
+  };
 
   const handleEdit = (movie: Movie) => {
-    setEditingMovie(movie)
-    setIsModalOpen(true)
-  }
+    setEditingMovie(movie);
+    setIsModalOpen(true);
+  };
 
   const handleAdd = () => {
-    setEditingMovie(null)
-    setIsModalOpen(true)
-  }
+    setEditingMovie(null);
+    setIsModalOpen(true);
+  };
 
-  const filteredMovies = movies.filter(movie =>
-    movie.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    movie.category.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredMovies = movies.filter(
+    (movie) =>
+      movie.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      movie.category.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-white">Түр хүлээнэ үү...</div>
       </div>
-    )
+    );
   }
 
   return (
@@ -123,10 +132,14 @@ export default function AdminMoviesPage() {
                     className="w-16 h-20 object-cover rounded"
                   />
                 </TableCell>
-                <TableCell className="text-white font-medium">{movie.title}</TableCell>
-                <TableCell className="text-gray-300">{movie.category}</TableCell>
+                <TableCell className="text-white font-medium">
+                  {movie.title}
+                </TableCell>
+                <TableCell className="text-gray-300">
+                  {movie.category}
+                </TableCell>
                 <TableCell className="text-gray-400">
-                  {new Date(movie.created_at).toLocaleDateString('mn-MN')}
+                  {new Date(movie.created_at).toLocaleDateString("mn-MN")}
                 </TableCell>
                 <TableCell>
                   <div className="flex space-x-2">
@@ -159,10 +172,10 @@ export default function AdminMoviesPage() {
         onClose={() => setIsModalOpen(false)}
         movie={editingMovie}
         onSuccess={() => {
-          fetchMovies()
-          setIsModalOpen(false)
+          fetchMovies();
+          setIsModalOpen(false);
         }}
       />
     </div>
-  )
+  );
 }

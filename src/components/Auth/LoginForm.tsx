@@ -1,45 +1,51 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useAuth } from '@/contexts/AuthContext'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export function LoginForm() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [isSignUp, setIsSignUp] = useState(false);
 
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
       if (isSignUp) {
-        await signUp(email, password)
+        await signUp(email, password);
       } else {
-        await signIn(email, password)
+        await signIn(email, password);
       }
     } catch (error: any) {
-      setError(error.message)
+      setError(error.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>{isSignUp ? 'Бүртгүүлэх' : 'Нэвтрэх'}</CardTitle>
+        <CardTitle>{isSignUp ? "Бүртгүүлэх" : "Нэвтрэх"}</CardTitle>
         <CardDescription>
-          {isSignUp ? 'Шинэ хэрэглэгч бол бүртгүүлнэ үү' : 'Системд нэвтрэх'}
+          {isSignUp ? "Шинэ хэрэглэгч бол бүртгүүлнэ үү" : "Системд нэвтрэх"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,7 +78,11 @@ export function LoginForm() {
             </div>
           )}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Түр хүлээнэ үү...' : isSignUp ? 'Бүртгүүлэх' : 'Нэвтрэх'}
+            {loading
+              ? "Түр хүлээнэ үү..."
+              : isSignUp
+                ? "Бүртгүүлэх"
+                : "Нэвтрэх"}
           </Button>
         </form>
         <div className="mt-4 text-center">
@@ -81,10 +91,12 @@ export function LoginForm() {
             onClick={() => setIsSignUp(!isSignUp)}
             className="text-sm text-blue-600 hover:underline"
           >
-            {isSignUp ? 'Аль хэдийн бүртгүүлсэн үү? Нэвтрэх' : 'Шинэ хэрэглэгч үү? Бүртгүүлэх'}
+            {isSignUp
+              ? "Аль хэдийн бүртгүүлсэн үү? Нэвтрэх"
+              : "Шинэ хэрэглэгч үү? Бүртгүүлэх"}
           </button>
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

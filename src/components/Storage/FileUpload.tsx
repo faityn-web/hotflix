@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { supabase } from "@/lib/supabase";
+import { bunnyCDN, BunnyUploadResponse } from "@/lib/bunny";
 import { Button } from "@/components/ui/button";
 import { Upload, X, FileImage, FileVideo, Loader2 } from "lucide-react";
 
@@ -26,6 +27,7 @@ export function FileUpload({
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(currentFile || null);
+  const [uploadedPath, setUploadedPath] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (
@@ -45,31 +47,22 @@ export function FileUpload({
     setProgress(0);
 
     try {
-      // Generate unique file name
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `${fileName}`;
+      // Determine upload path based on bucket type
+      const uploadPath = bucket === "movie-images" ? "images" : "videos";
 
-      // Upload file
-      const { data, error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(filePath, file, {
-          upsert: true,
-        });
-      console.log("data", data);
-      if (uploadError) throw uploadError;
-
-      // Get public URL
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from(bucket).getPublicUrl(filePath);
+      // Upload to Bunny CDN
+      const result: BunnyUploadResponse = await bunnyCDN.uploadFile(
+        file,
+        uploadPath,
+      );
 
       // Set preview for images
       if (bucket === "movie-images") {
-        setPreview(publicUrl);
+        setPreview(result.url);
       }
 
-      onUploadComplete(publicUrl, filePath);
+      setUploadedPath(result.path);
+      onUploadComplete(result.url, result.path);
     } catch (error: any) {
       setError(error.message || "Файл upload хийхэд алдаа гарлаа");
     } finally {
@@ -79,12 +72,20 @@ export function FileUpload({
   };
 
   const handleRemove = async () => {
-    if (preview && onRemove) {
+    if (uploadedPath) {
       try {
-        // Extract file path from URL if needed
-        const path = preview.split("/").pop();
+        // Delete from Bunny CDN
+        await bunnyCDN.deleteFile(uploadedPath);
+      } catch (error) {
+        console.error("Error removing file from Bunny CDN:", error);
+      }
+    } else if (preview && onRemove) {
+      // Fallback for existing files (try to extract path from URL)
+      try {
+        const urlParts = preview.split("/");
+        const path = urlParts.slice(3).join("/"); // Remove protocol and domain
         if (path) {
-          await supabase.storage.from(bucket).remove([path]);
+          await bunnyCDN.deleteFile(path);
         }
       } catch (error) {
         console.error("Error removing file:", error);
@@ -92,6 +93,7 @@ export function FileUpload({
     }
 
     setPreview(null);
+    setUploadedPath("");
     setError(null);
     if (onRemove) onRemove();
     if (fileInputRef.current) {

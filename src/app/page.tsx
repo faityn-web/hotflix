@@ -13,6 +13,7 @@ type Movie = {
   description: string;
   image_url: string;
   video_url: string;
+  bunny_video_id: string | null;
   category: string;
   created_at: string;
 };

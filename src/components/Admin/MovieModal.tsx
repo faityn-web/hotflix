@@ -14,6 +14,7 @@ type Movie = {
   description: string;
   image_url: string;
   video_url: string;
+  bunny_video_id: string | null;
   category: string;
   created_at: string;
 };
@@ -36,6 +37,7 @@ export function MovieModal({
     description: "",
     image_url: "",
     video_url: "",
+    bunny_video_id: "",
     category: "",
   });
   const [imagePath, setImagePath] = useState("");
@@ -49,6 +51,7 @@ export function MovieModal({
         description: movie.description,
         image_url: movie.image_url,
         video_url: movie.video_url,
+        bunny_video_id: movie.bunny_video_id || "",
         category: movie.category,
       });
     } else {
@@ -57,6 +60,7 @@ export function MovieModal({
         description: "",
         image_url: "",
         video_url: "",
+        bunny_video_id: "",
         category: "",
       });
     }
@@ -76,6 +80,7 @@ export function MovieModal({
             description: formData.description,
             image_url: formData.image_url,
             video_url: formData.video_url,
+            bunny_video_id: formData.bunny_video_id || null,
             category: formData.category,
           })
           .eq("id", movie.id);
@@ -86,6 +91,7 @@ export function MovieModal({
           description: formData.description,
           image_url: formData.image_url,
           video_url: formData.video_url,
+          bunny_video_id: formData.bunny_video_id || null,
           category: formData.category,
         });
       }
@@ -181,18 +187,20 @@ export function MovieModal({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="video_url" className="text-gray-300">
-                Видео URL
+              <Label htmlFor="bunny_video_id" className="text-gray-300">
+                Bunny Video ID
               </Label>
               <Input
-                id="video_url"
-                name="video_url"
-                value={formData.video_url}
+                id="bunny_video_id"
+                name="bunny_video_id"
+                value={formData.bunny_video_id}
                 onChange={handleChange}
-                required
-                placeholder="https://example.com/video.mp4"
+                placeholder="videos/movie-filename.mp4"
                 className="bg-gray-700 border-gray-600 text-white"
               />
+              <p className="text-xs text-gray-400">
+                Bunny CDN дээрх видеоны path оруулна уу
+              </p>
             </div>
 
             <div className="flex space-x-4 pt-4">

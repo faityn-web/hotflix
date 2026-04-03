@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS movies (
   description TEXT NOT NULL,
   image_url TEXT NOT NULL,
   video_url TEXT NOT NULL,
+  bunny_video_id TEXT,
   category TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -87,9 +88,9 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- Insert sample data
-INSERT INTO movies (title, description, image_url, video_url, category) VALUES
-('Багш нар', 'Сургуулийн багш нарын тухай инээдмийн кино', 'https://picsum.photos/300/450?random=1', 'https://example.com/video1.mp4', 'comedy'),
-('Нийслэл', 'Улаанбаатар хотын тухай уран сайхны кино', 'https://picsum.photos/300/450?random=2', 'https://example.com/video2.mp4', 'drama'),
-('Хүчирхэглэл', 'Монголын туухант холбоотой тулаантай кино', 'https://picsum.photos/300/450?random=3', 'https://example.com/video3.mp4', 'action'),
-('Амьдрал', 'Энэхүү кино нь амьдралын тухай...', 'https://picsum.photos/300/450?random=4', 'https://example.com/video4.mp4', 'drama'),
-('Инээд', 'Олон хүнийг инээлдүүлсэн кино', 'https://picsum.photos/300/450?random=5', 'https://example.com/video5.mp4', 'comedy');
+INSERT INTO movies (title, description, image_url, video_url, bunny_video_id, category) VALUES
+('Багш нар', 'Сургуулийн багш нарын тухай инээдмийн кино', 'https://picsum.photos/300/450?random=1', 'https://example.com/video1.mp4', 'videos/teachers.mp4', 'comedy'),
+('Нийслэл', 'Улаанбаатар хотын тухай уран сайхны кино', 'https://picsum.photos/300/450?random=2', 'https://example.com/video2.mp4', 'videos/capital.mp4', 'drama'),
+('Хүчирхэглэл', 'Монголын туухант холбоотой тулаантай кино', 'https://picsum.photos/300/450?random=3', 'https://example.com/video3.mp4', 'videos/action.mp4', 'action'),
+('Амьдрал', 'Энэхүү кино нь амьдралын тухай...', 'https://picsum.photos/300/450?random=4', 'https://example.com/video4.mp4', 'videos/life.mp4', 'drama'),
+('Инээд', 'Олон хүнийг инээлдүүлсэн кино', 'https://picsum.photos/300/450?random=5', 'https://example.com/video5.mp4', 'videos/comedy.mp4', 'comedy');
